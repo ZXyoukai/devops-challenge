@@ -26,3 +26,32 @@ variable "ssh_allowed_cidr" {
     error_message = "ssh_allowed_cidr must be an IPv4 CIDR of /16 or narrower. 0.0.0.0/0 is not accepted."
   }
 }
+
+variable "ami_id" {
+  description = "Ubuntu 24.04 AMI for the instance. Pinned, because a lookup of the latest image would replace the instance on every new release."
+  type        = string
+  default     = "ami-0bc61800db4b2b4d5" # Ubuntu 24.04 amd64, 20261218, us-east-1
+}
+
+variable "instance_type" {
+  description = "EC2 instance type. Its architecture must match the AMI."
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "admin_user" {
+  description = "Non-root user with passwordless sudo, created at first boot."
+  type        = string
+  default     = "deploy"
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{0,31}$", var.admin_user))
+    error_message = "admin_user must be a lowercase Linux user name."
+  }
+}
+
+variable "ssh_public_key" {
+  description = "Optional public key for admin_user. Setting it also opens SSH in the host firewall, for ssh_allowed_cidr only. Read at first boot."
+  type        = string
+  default     = null
+}
